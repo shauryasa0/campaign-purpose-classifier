@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "campaign-insights"
+version = "0.1.0"
+description = "Purpose tagging (AdaBoost + K-means), automated KPI reporting and a dashboard for marketing campaign assets."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Shaurya Addagatla" }]
+dependencies = [
+  "scikit-learn>=1.5", "pandas>=2.1", "numpy>=1.26", "scipy>=1.11",
+  "plotly>=5.20", "jinja2>=3.1", "joblib>=1.3",
+]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.45"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+campaign-insights = "campaign_insights.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
