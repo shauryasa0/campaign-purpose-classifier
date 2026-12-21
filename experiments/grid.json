@@ -1,0 +1,6 @@
+{
+  "n_estimators": [150, 300],
+  "learning_rate": [0.5, 1.0],
+  "max_depth": [2, 3, 4],
+  "n_clusters": [12]
+}

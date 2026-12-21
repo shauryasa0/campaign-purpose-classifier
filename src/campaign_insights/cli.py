@@ -39,9 +39,24 @@ def main(argv=None) -> None:
     r.add_argument("--data", type=Path, default=Path("data/assets_tagged.csv"))
     r.add_argument("--out", type=Path, default=Path("reports/kpi_report.html"))
 
+    tu = sub.add_parser("tune", help="run hyperparameter trials from a JSON grid")
+    tu.add_argument("--data", type=Path, default=Path("data/assets.csv"))
+    tu.add_argument("--grid", type=Path, default=Path("experiments/grid.json"))
+    tu.add_argument("--log", type=Path, default=Path("experiments/trials.csv"))
+    tu.add_argument("--note", default="")
+
     sub.add_parser("all", help="generate -> train -> tag -> report with defaults")
     a = p.parse_args(argv)
 
+    if a.cmd == "tune":
+        from .tune import run_trials
+
+        if not a.data.exists():
+            a.data.parent.mkdir(parents=True, exist_ok=True)
+            generate_assets().to_csv(a.data, index=False)
+        best = run_trials(_read(a.data), json.loads(a.grid.read_text()), a.log, note=a.note)
+        print("\nBest so far in this run:\n" + best.head(3).to_string(index=False))
+        return
     if a.cmd in ("generate", "all"):
         out = getattr(a, "out", Path("data/assets.csv")) if a.cmd == "generate" else Path("data/assets.csv")
         out.parent.mkdir(parents=True, exist_ok=True)

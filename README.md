@@ -54,7 +54,13 @@ streamlit run app/dashboard.py # dashboard at http://localhost:8501
 pytest -q
 ```
 
-Individual steps: `campaign-insights generate | train | tag | report --help`.
+Individual steps: `campaign-insights generate | train | tag | report | tune --help`.
+
+## Hyperparameter trials
+
+Edit [`experiments/grid.json`](experiments/grid.json), then run `campaign-insights tune --note "what I'm testing"`.
+Each configuration is scored with 5-fold CV (macro F1) on the training split only, and every trial is appended to
+`experiments/trials.csv`, so the full tuning history stays in the repo. See [`experiments/README.md`](experiments/README.md).
 A sample report is in [`reports/sample_kpi_report.html`](reports/sample_kpi_report.html).
 
 ## Dashboard

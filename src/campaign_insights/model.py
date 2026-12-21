@@ -63,7 +63,7 @@ def _time_features(df: pd.DataFrame) -> np.ndarray:
 
 
 def build_pipeline(n_estimators: int = 300, learning_rate: float = 0.5, n_clusters: int = 12,
-                   random_state: int = 0) -> Pipeline:
+                   max_depth: int = 3, random_state: int = 0) -> Pipeline:
     text = Pipeline([
         ("tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True)),
         ("union", FeatureUnion([
@@ -77,7 +77,7 @@ def build_pipeline(n_estimators: int = 300, learning_rate: float = 0.5, n_cluste
         ("time", FunctionTransformer(_time_features), ["posted_at", "has_cta_link"]),
     ])
     clf = AdaBoostClassifier(
-        estimator=DecisionTreeClassifier(max_depth=3, random_state=random_state),
+        estimator=DecisionTreeClassifier(max_depth=max_depth, random_state=random_state),
         n_estimators=n_estimators, learning_rate=learning_rate, random_state=random_state,
     )
     return Pipeline([("features", features), ("clf", clf)])

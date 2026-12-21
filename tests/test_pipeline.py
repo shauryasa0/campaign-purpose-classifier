@@ -1,3 +1,4 @@
+import pandas as pd
 import pytest
 
 from campaign_insights import PURPOSES
@@ -51,3 +52,15 @@ def test_report_writes_html(df, tmp_path):
     out = build_report(df, tmp_path / "r.html")
     html = out.read_text()
     assert "Campaign KPI report" in html and "Performance by purpose" in html
+
+
+def test_tune_logs_trials(df, tmp_path):
+    from campaign_insights.tune import expand_grid, run_trials
+
+    assert len(expand_grid({"max_depth": [2, 3], "learning_rate": [0.5, 1.0]})) == 4
+    with pytest.raises(ValueError):
+        expand_grid({"bogus": [1]})
+    log = tmp_path / "trials.csv"
+    run_trials(df, {"n_estimators": [20], "max_depth": [2]}, log, cv_folds=2)
+    run_trials(df, {"n_estimators": [20], "max_depth": [3]}, log, cv_folds=2)
+    assert len(pd.read_csv(log)) == 2
