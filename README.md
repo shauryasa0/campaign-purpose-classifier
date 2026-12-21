@@ -37,6 +37,14 @@ flowchart LR
 
 5-fold CV accuracy for AdaBoost: **87.2% ± 0.7%**.
 
+### Tuning
+
+I ran 12 configurations (`n_estimators` 150/300 × `learning_rate` 0.5/1.0 × `max_depth` 2/3/4), scored by 5-fold CV macro F1 on the training split only. The full log is in [`experiments/trials.csv`](experiments/trials.csv).
+
+- **More rounds mattered most.** 300 estimators beat 150 in 5 of 6 pairings. The biggest gain was at depth 2 (0.835 → 0.867), where weak learners need more rounds.
+- **Depth and learning rate barely mattered at 300 rounds.** The best setting (depth 2, lr 0.5: 0.867 ± 0.008) is within one standard deviation of the default (depth 3, lr 0.5: 0.864 ± 0.011).
+- I kept the default. A gain smaller than the CV noise isn't a real improvement, and switching on it would amount to tuning to noise.
+
 What I took from it:
 - Boosting turns a weak single tree (45%) into a strong classifier (86%), which is the whole point of AdaBoost.
 - A linear model on TF-IDF is just as good here. On text-heavy features that's expected, and I keep it as a baseline so the ensemble has to justify itself.
